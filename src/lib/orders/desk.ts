@@ -3,6 +3,7 @@ import { z } from "zod";
 import { authMiddleware } from "@/lib/auth/middleware";
 
 const idSchema = z.string().trim().min(1).max(80);
+const pinSchema = z.object({ pin: z.string().min(1).max(12) });
 
 function parse<T>(schema: z.ZodType<T>, input: unknown): T {
   const result = schema.safeParse(input);
@@ -10,15 +11,26 @@ function parse<T>(schema: z.ZodType<T>, input: unknown): T {
   return result.data;
 }
 
+async function unlockPrivileged(
+  userId: string,
+  pin: string,
+  role: "owner" | "invoice" | "operation",
+) {
+  const desk = await import("@/lib/orders/desk.server");
+  desk.assertPinAllowed(userId);
+  if (!desk.pinMatches(pin)) {
+    desk.recordPinFail(userId);
+    throw new Error("비밀번호가 올바르지 않습니다.");
+  }
+  desk.clearPinFails(userId);
+  desk.setDesk({ role, sub: userId });
+  return { ok: true as const };
+}
+
 export const unlockOwner = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .validator((input: unknown) => parse(z.object({ pin: z.string().min(1).max(12) }), input))
-  .handler(async ({ data, context }) => {
-    const { pinMatches, setDesk } = await import("@/lib/orders/desk.server");
-    if (!pinMatches(data.pin)) throw new Error("비밀번호가 올바르지 않습니다.");
-    setDesk({ role: "owner", sub: context.userId });
-    return { ok: true as const };
-  });
+  .validator((input: unknown) => parse(pinSchema, input))
+  .handler(async ({ data, context }) => unlockPrivileged(context.userId, data.pin, "owner"));
 
 export const enterStore = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
@@ -35,19 +47,13 @@ export const enterStore = createServerFn({ method: "POST" })
 
 export const enterInvoice = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .handler(async ({ context }) => {
-    const { setDesk } = await import("@/lib/orders/desk.server");
-    setDesk({ role: "invoice", sub: context.userId });
-    return { ok: true as const };
-  });
+  .validator((input: unknown) => parse(pinSchema, input))
+  .handler(async ({ data, context }) => unlockPrivileged(context.userId, data.pin, "invoice"));
 
 export const enterOperation = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .handler(async ({ context }) => {
-    const { setDesk } = await import("@/lib/orders/desk.server");
-    setDesk({ role: "operation", sub: context.userId });
-    return { ok: true as const };
-  });
+  .validator((input: unknown) => parse(pinSchema, input))
+  .handler(async ({ data, context }) => unlockPrivileged(context.userId, data.pin, "operation"));
 
 export const leaveDesk = createServerFn({ method: "POST" })
   .middleware([authMiddleware])

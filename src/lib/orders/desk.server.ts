@@ -1,8 +1,11 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { getCookie, getRequest, setCookie } from "@tanstack/react-start/server";
+import { env } from "@/lib/env.server";
 
 const COOKIE = "mugunghwa_desk";
 const MAX_AGE_SEC = 12 * 60 * 60;
+const PIN_WINDOW_MS = 10 * 60 * 1000;
+const PIN_MAX_FAILS = 5;
 
 export type DeskRole = "owner" | "manager" | "invoice" | "operation";
 
@@ -21,16 +24,32 @@ export class ForbiddenError extends Error {
   }
 }
 
+const globalDesk = globalThis as typeof globalThis & {
+  __mugunghwaDeskSecret__?: string;
+  __mugunghwaPinFails__?: Map<string, { fails: number; until: number }>;
+};
+
+function pinFailStore() {
+  globalDesk.__mugunghwaPinFails__ ??= new Map();
+  return globalDesk.__mugunghwaPinFails__;
+}
+
+function databaseConfigured() {
+  return Boolean(process.env.DATABASE_URL?.trim());
+}
+
 function signingKey() {
-  return (
-    process.env.BETTER_AUTH_SECRET?.trim() ||
-    process.env.GROK_AUTH_CLIENT_SECRET?.trim() ||
-    "mugunghwa-dev-desk"
-  );
+  const secret = env("BETTER_AUTH_SECRET");
+  if (secret) return secret;
+  if (databaseConfigured()) {
+    throw new ForbiddenError();
+  }
+  globalDesk.__mugunghwaDeskSecret__ ??= randomBytes(32).toString("hex");
+  return globalDesk.__mugunghwaDeskSecret__;
 }
 
 function ownerPin() {
-  return process.env.ORDERS_OWNER_PIN?.trim() || "4140";
+  return env("ORDERS_OWNER_PIN") ?? null;
 }
 
 function sign(body: string) {
@@ -70,7 +89,12 @@ export function readDesk(userId: string): DeskSession | null {
   if (dot < 1) return null;
   const body = raw.slice(0, dot);
   const given = raw.slice(dot + 1);
-  const expected = sign(body);
+  let expected: string;
+  try {
+    expected = sign(body);
+  } catch {
+    return null;
+  }
   const a = Buffer.from(given);
   const b = Buffer.from(expected);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
@@ -86,8 +110,39 @@ export function readDesk(userId: string): DeskSession | null {
   }
 }
 
+function throttleKey(userId: string) {
+  const request = getRequest();
+  const ip = request?.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  return `${userId}:${ip}`;
+}
+
+export function assertPinAllowed(userId: string) {
+  const row = pinFailStore().get(throttleKey(userId));
+  if (row && row.until > Date.now() && row.fails >= PIN_MAX_FAILS) {
+    throw new Error("잠시 후 다시 시도해 주세요.");
+  }
+}
+
+export function recordPinFail(userId: string) {
+  const key = throttleKey(userId);
+  const store = pinFailStore();
+  const now = Date.now();
+  const prev = store.get(key);
+  if (!prev || prev.until < now) {
+    store.set(key, { fails: 1, until: now + PIN_WINDOW_MS });
+    return;
+  }
+  const fails = prev.fails + 1;
+  store.set(key, { fails, until: prev.until });
+}
+
+export function clearPinFails(userId: string) {
+  pinFailStore().delete(throttleKey(userId));
+}
+
 export function pinMatches(pin: string) {
   const expected = ownerPin();
+  if (!expected) return false;
   const a = Buffer.from(pin);
   const b = Buffer.from(expected);
   if (a.length !== b.length) return false;
@@ -119,9 +174,8 @@ export function requireInvoiceAccess(userId: string) {
   throw new ForbiddenError();
 }
 
-export function requireOperationAccess(userId: string, storeId?: string) {
+export function requireOperationAccess(userId: string) {
   const desk = requireDesk(userId);
   if (desk.role === "owner" || desk.role === "operation") return desk;
-  if (storeId && desk.role === "manager" && desk.storeId === storeId) return desk;
   throw new ForbiddenError();
 }

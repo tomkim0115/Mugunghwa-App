@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ClipboardList, Delete, MessageCircle, Package, Receipt, Store } from "lucide-react";
 import { BrandLockup } from "@/components/orders/mark";
 import { FALLBACK_STORES, type Store as StoreRow } from "@/lib/orders/types";
-import { enterInvoice, enterStore, unlockOwner } from "@/lib/orders/desk";
+import { enterInvoice, enterOperation, enterStore, unlockOwner } from "@/lib/orders/desk";
 import type { Who } from "@/lib/orders/who";
 import { cn } from "@/lib/cn";
 import { useBack } from "@/components/orders/back";
@@ -13,6 +13,20 @@ export function ModePick({
 }: {
   onPick: (mode: "operation" | "inventory" | "news") => void;
 }) {
+  const [lock, setLock] = useState(false);
+  const enterOperationFn = useServerFn(enterOperation);
+  if (lock) {
+    return (
+      <PinLock
+        onCancel={() => setLock(false)}
+        onUnlock={async (pin) => {
+          await enterOperationFn({ data: { pin } });
+          setLock(false);
+          onPick("operation");
+        }}
+      />
+    );
+  }
   return (
     <div className="flex min-h-[calc(100dvh-6.5rem)] flex-col items-center justify-center px-5 pb-16">
       <div className="flex -translate-y-4 flex-col items-center text-primary">
@@ -38,7 +52,7 @@ export function ModePick({
       <div className="mt-12 grid w-full max-w-sm grid-cols-2 gap-3">
         <button
           type="button"
-          onClick={() => onPick("operation")}
+          onClick={() => setLock(true)}
           className="flex min-h-36 flex-col items-center justify-center gap-3 rounded-[1.4rem] border border-primary bg-primary-soft px-3"
         >
           <span className="grid size-12 place-items-center rounded-full bg-primary text-primary-ink">
@@ -83,20 +97,24 @@ export function Gate({
   onPick: (who: Who) => void;
   onBack?: () => void;
 }) {
-  const [lock, setLock] = useState(false);
+  const [lock, setLock] = useState<"owner" | "invoice" | null>(null);
   const enterStoreFn = useServerFn(enterStore);
   const enterInvoiceFn = useServerFn(enterInvoice);
+  const unlockOwnerFn = useServerFn(unlockOwner);
   useBack(() => {
-    if (lock) setLock(false);
+    if (lock) setLock(null);
     else onBack?.();
   });
   if (lock) {
     return (
       <PinLock
-        onCancel={() => setLock(false)}
-        onUnlock={() => {
-          setLock(false);
-          onPick({ kind: "owner" });
+        onCancel={() => setLock(null)}
+        onUnlock={async (pin) => {
+          if (lock === "owner") await unlockOwnerFn({ data: { pin } });
+          else await enterInvoiceFn({ data: { pin } });
+          const next = lock;
+          setLock(null);
+          onPick(next === "owner" ? { kind: "owner" } : { kind: "invoice" });
         }}
       />
     );
@@ -134,7 +152,7 @@ export function Gate({
           title="Headquarter"
           emphasis
           icon={<ClipboardList className="size-5" />}
-          onClick={() => setLock(true)}
+          onClick={() => setLock("owner")}
         />
         {stores.map((store) => (
           <RoleCard
@@ -151,22 +169,25 @@ export function Gate({
         <RoleCard
           title="Invoice"
           icon={<Receipt className="size-5" />}
-          onClick={() => {
-            void enterInvoiceFn().then(() => onPick({ kind: "invoice" }));
-          }}
+          onClick={() => setLock("invoice")}
         />
       </div>
     </div>
   );
 }
 
-function PinLock({ onCancel, onUnlock }: { onCancel: () => void; onUnlock: () => void }) {
+function PinLock({
+  onCancel,
+  onUnlock,
+}: {
+  onCancel: () => void;
+  onUnlock: (pin: string) => Promise<void>;
+}) {
   const [digits, setDigits] = useState("");
   const [wrong, setWrong] = useState(false);
   const digitsRef = useRef("");
   const wrongRef = useRef(false);
   const busyRef = useRef(false);
-  const unlock = useServerFn(unlockOwner);
 
   const shake = () => {
     wrongRef.current = true;
@@ -187,10 +208,9 @@ function PinLock({ onCancel, onUnlock }: { onCancel: () => void; onUnlock: () =>
     setDigits(next);
     if (next.length < 4) return;
     busyRef.current = true;
-    void unlock({ data: { pin: next } }).then(
+    void onUnlock(next).then(
       () => {
         busyRef.current = false;
-        onUnlock();
       },
       () => shake(),
     );

@@ -10,7 +10,7 @@ import { NewsChat } from "@/components/orders/news-chat";
 import { OperationView } from "@/components/orders/operation-view";
 import { PageTurn } from "@/components/orders/page-turn";
 import { getBoard } from "@/lib/orders/api";
-import { enterOperation, leaveDesk } from "@/lib/orders/desk";
+import { leaveDesk } from "@/lib/orders/desk";
 import { defaultCycle, longLabel } from "@/lib/orders/dates";
 import { FALLBACK_STORES } from "@/lib/orders/types";
 import { saveWho, type Who } from "@/lib/orders/who";
@@ -38,7 +38,6 @@ export function OrderApp() {
     flushRef.current = fn;
   }, []);
   const getBoardFn = useServerFn(getBoard);
-  const enterOperationFn = useServerFn(enterOperation);
   const leaveDeskFn = useServerFn(leaveDesk);
   const boardQuery = useQuery({
     queryKey: ["board", date],
@@ -151,15 +150,7 @@ export function OrderApp() {
       >
         <PageTurn key={screen} dir={turn}>
           {!section ? (
-            <ModePick
-              onPick={(mode) => {
-                if (mode === "operation") {
-                  void enterOperationFn().then(() => setSection(mode));
-                  return;
-                }
-                setSection(mode);
-              }}
-            />
+            <ModePick onPick={setSection} />
           ) : section === "operation" ? (
             <OperationView
               storeId={opStore}

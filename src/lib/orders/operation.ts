@@ -530,7 +530,7 @@ export const getClose = createServerFn({ method: "POST" })
   .validator((input: unknown) => parse(z.object({ storeId: z.string().min(1).max(40), date: ymd }), input))
   .handler(async ({ data, context }): Promise<CloseReport> => {
     const { requireOperationAccess } = await import("@/lib/orders/desk.server");
-    requireOperationAccess(context.userId, data.storeId);
+    requireOperationAccess(context.userId);
     const { getSql } = await import("@/lib/db");
     const sql = await getSql();
     const loaded = await loadReport(sql, `${data.storeId}:${data.date}`, false);
@@ -542,7 +542,7 @@ export const saveClose = createServerFn({ method: "POST" })
   .validator((input: unknown) => parse(saveSchema, input))
   .handler(async ({ data, context }) => {
     const { requireOperationAccess } = await import("@/lib/orders/desk.server");
-    requireOperationAccess(context.userId, data.storeId);
+    requireOperationAccess(context.userId);
     const { withSqlTransaction } = await import("@/lib/db");
     const id = `${data.storeId}:${data.date}`;
     return enqueueSave(id, () =>
@@ -594,7 +594,7 @@ export const getStoreTips = createServerFn({ method: "POST" })
   .validator((input: unknown) => parse(z.object({ storeId: z.string().min(1).max(40), month: monthId }), input))
   .handler(async ({ data, context }) => {
     const { requireOperationAccess } = await import("@/lib/orders/desk.server");
-    requireOperationAccess(context.userId, data.storeId);
+    requireOperationAccess(context.userId);
     const { getSql } = await import("@/lib/db");
     const sql = await getSql();
     const days = await sql<{
