@@ -13,6 +13,7 @@ import {
   deviceToken,
   newDeviceId,
   pinMatches,
+  pinMatchesDesk,
   readDeskToken,
   readDeviceToken,
 } from "./desk-core.ts";
@@ -30,6 +31,19 @@ test("wrong passcode is rejected, correct passcode matches", () => {
 test("no configured passcode never unlocks", () => {
   assert.equal(pinMatches("1234", null), false);
   assert.equal(pinMatches("", ""), false);
+});
+
+test("operation uses its own passcode when set; otherwise falls back to HQ", () => {
+  const hq = "aaaa";
+  const op = "bbbb";
+  assert.equal(pinMatchesDesk("operation", op, hq, op), true);
+  assert.equal(pinMatchesDesk("operation", hq, hq, op), false);
+  assert.equal(pinMatchesDesk("owner", hq, hq, op), true);
+  assert.equal(pinMatchesDesk("owner", op, hq, op), false);
+  assert.equal(pinMatchesDesk("invoice", hq, hq, op), true);
+  // Unset operation passcode -> same as HQ (no lockout on older deploys).
+  assert.equal(pinMatchesDesk("operation", hq, hq, null), true);
+  assert.equal(pinMatchesDesk("operation", op, hq, null), false);
 });
 
 test("lockout after max failures within the window, then expires", () => {

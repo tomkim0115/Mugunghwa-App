@@ -18,7 +18,9 @@ async function unlockPrivileged(
 ) {
   const desk = await import("@/lib/orders/desk.server");
   desk.assertPinAllowed(userId);
-  if (!desk.pinMatches(pin)) {
+  const ok =
+    role === "operation" ? desk.pinMatchesOperation(pin) : desk.pinMatches(pin);
+  if (!ok) {
     desk.recordPinFail(userId);
     throw new Error("비밀번호가 올바르지 않습니다.");
   }

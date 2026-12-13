@@ -12,7 +12,7 @@ import {
   deskToken,
   deviceToken,
   newDeviceId,
-  pinMatches as pinEquals,
+  pinMatchesDesk,
   readDeskToken,
   readDeviceToken,
   type DeskRole,
@@ -59,6 +59,10 @@ function signingKey() {
 
 function ownerPin() {
   return env("ORDERS_OWNER_PIN") ?? null;
+}
+
+function operationPin() {
+  return env("ORDERS_OPERATION_PIN") ?? null;
 }
 
 function cookieSecure() {
@@ -135,8 +139,17 @@ export function clearPinFails(_userId: string) {
   throttle().clear(throttleKey());
 }
 
+/** HQ / Invoice passcode (`ORDERS_OWNER_PIN`). */
 export function pinMatches(pin: string) {
-  return pinEquals(pin, ownerPin());
+  return pinMatchesDesk("owner", pin, ownerPin(), operationPin());
+}
+
+/**
+ * Operation desk passcode. Uses `ORDERS_OPERATION_PIN` when set; otherwise the
+ * HQ passcode so existing deploys are not locked out.
+ */
+export function pinMatchesOperation(pin: string) {
+  return pinMatchesDesk("operation", pin, ownerPin(), operationPin());
 }
 
 export function requireDesk(userId: string): DeskSession {

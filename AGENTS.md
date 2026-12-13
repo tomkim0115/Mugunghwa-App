@@ -168,6 +168,11 @@ missing. Postgres and Better Auth are pre-wired in `src/lib`, **opt-in per app**
   hard-coded hosts/ports/secrets (`.grok/references/deploy-target.md`).
 - **Never create a `.env` file** — the platform injects `DATABASE_URL` + auth
   creds on deploy; only `VITE_`-prefixed vars reach the browser.
+- **Vercel kitchen env (this app):** `DATABASE_URL`, `BETTER_AUTH_SECRET`,
+  `ORDERS_OWNER_PIN` (Headquarter + Invoice), optional `ORDERS_OPERATION_PIN`
+  (Operation only; if unset, Operation falls back to `ORDERS_OWNER_PIN`), and
+  `VITE_AUTH_ENABLED=false` to hide Grok sign-in. **Never commit real PIN
+  values** to the repo, tests, or docs.
 - **`XAI_API_KEY` in the env** = real, server-only xAI access spending the **app
   owner's quota**: read **`xai-api`** first, keep calls user-initiated and
   capped, never mock AI responses.
