@@ -1,0 +1,15 @@
+update items set name = 'Dasima 다시마(Kelp)' where id = 'i052';
+update items set name = 'PerillaSeed 들깨(Deulkkae)' where id = 'i058';
+update items set name = 'NeangMyun(칡냉면)' where id = 'i059';
+update items set name = 'Glass Noodle S(잡채)' where id = 'i064';
+update items set name = 'Glass Noodle M(갈비찜용)' where id = 'i065';
+update items set name = 'White Noodle(흰소면)' where id = 'i067';
+update items set name = 'Black Noodle(모밀소면)' where id = 'i068';
+update items set name = 'Pear Juice(배쥬스)' where id = 'i070';
+update items set name = 'Sausage 통통소세지(rose)' where id = 'i076';
+update items set name = 'Yogurt(요구르트)' where id = 'i077';
+update items set name = 'Fish Cake(사각오뎅)' where id = 'i078';
+update items set name = 'Fish Sauce 까나리 액젓(Kimchi)' where id = 'i082';
+update items set name = 'Strong Vinegar(강초)' where id = 'i084';
+update items set name = 'Hwanman Vinegar(환만식초)' where id = 'i085';
+update items set name = 'Grape Sugar 포도당(glucose)' where id = 'i099';

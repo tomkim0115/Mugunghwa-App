@@ -1,0 +1,11 @@
+update items set name = '당면' where id = 'i064';
+update items set name = '넙적 당면' where id = 'i065';
+update items set name = '튀김가루' where id = 'i056';
+update items set name = '템프라믹스' where id = 'i055';
+update items set name = 'White Soup Togo S' where id = 'i163';
+update items set name = 'White Soup Togo M' where id = 'i164';
+update items set name = 'White Soup Togo L' where id = 'i165';
+update items set name = 'Glove(검은거 M)' where id = 'i181';
+update items set name = 'Chopstick(무궁화)' where id = 'i182';
+update items set name = 'Galbitang(백립)' where id = 'i028';
+update items set name = 'Pork Neck Bone(감자탕)' where id = 'i029';

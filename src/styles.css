@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #ebe3d2;
+  --color-surface: #fffdf8;
+  --color-ink: #241c12;
+  --color-muted: #6e6456;
+  --color-line: #eadfcd;
+  --color-primary: #7d5c22;
+  --color-primary-ink: #fffaf3;
+  --color-primary-soft: #e3d0a2;
+  --color-pine: #3d5c3a;
+  --color-pine-soft: #e7f0e4;
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", sans-serif;
+  --font-serif: "Pretendard", "Apple SD Gothic Neo", sans-serif;
+}
+
+:root {
+  --sidebar-width: 17.5rem;
+}
+
+@utility w-sidebar {
+  width: var(--sidebar-width);
+}
+
+@utility left-sidebar {
+  left: var(--sidebar-width);
+}
+
+@utility bar-pad {
+  padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  input,
+  textarea {
+    scroll-margin-bottom: 12px;
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    line-height: 1.25;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input::-webkit-input-accessory-view,
+  textarea::-webkit-input-accessory-view {
+    display: none;
+    height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes pin-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+.pin-shake {
+  animation: pin-shake 320ms ease;
+}
+
+.chat-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+
+.pin-key {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.pin-key:active {
+  background: var(--color-primary-soft);
+}
