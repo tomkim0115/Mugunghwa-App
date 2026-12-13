@@ -1,6 +1,5 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { ClipboardList, Delete, MessageCircle, Package, Receipt, Store } from "lucide-react";
-import { DeadlineBanner } from "@/components/orders/deadline-banner";
 import { BrandLockup } from "@/components/orders/mark";
 import { FALLBACK_STORES, type Store as StoreRow } from "@/lib/orders/types";
 import type { Who } from "@/lib/orders/who";
@@ -35,9 +34,8 @@ export function ModePick({
         <p className="mt-4 pl-[0.38em] font-serif text-base leading-none font-semibold tracking-[0.38em] uppercase">
           Mugunghwa
         </p>
-        <DeadlineBanner className="mt-5 max-w-[16rem] text-center" />
       </div>
-      <div className="mt-10 grid w-full max-w-sm grid-cols-2 gap-3">
+      <div className="mt-12 grid w-full max-w-sm grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => onPick("operation")}
@@ -119,8 +117,7 @@ export function Gate({
         <div className="lg:hidden">
           <BrandLockup align="center" markClass="h-20 w-20" />
         </div>
-        <DeadlineBanner className="mt-5 lg:mt-0" />
-        <p className="mt-2 text-sm leading-6 text-muted">
+        <p className="mt-5 text-[15px] font-medium leading-7 text-ink lg:mt-0">
           매주 수요일 일요일
           <br />
           오후 9시까지 주문 받습니다

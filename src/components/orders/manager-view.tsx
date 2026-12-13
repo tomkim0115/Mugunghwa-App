@@ -4,7 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { Search } from "lucide-react";
 import { toast } from "sonner";
 import { CycleBar } from "@/components/orders/cycle-bar";
-import { DeadlineBanner } from "@/components/orders/deadline-banner";
 import { QtyStepper } from "@/components/orders/qty-stepper";
 import { getBoard, saveStoreOrder } from "@/lib/orders/api";
 import { cleanQty } from "@/lib/orders/format";
@@ -288,7 +287,6 @@ export function ManagerView({
           </button>
         </div>
         <div className="mt-3 lg:mt-0">
-          <DeadlineBanner lang={es ? "es" : "ko"} size="sm" className="mb-2" />
           <CycleBar date={date} onChange={onChangeDate} lang={es ? "es" : "ko"} />
         </div>
         {waitingCatalog ? null : (
