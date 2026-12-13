@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { ClipboardList, Delete, MessageCircle, Package, Receipt, Store } from "lucide-react";
+import { DeadlineBanner } from "@/components/orders/deadline-banner";
 import { BrandLockup } from "@/components/orders/mark";
 import { FALLBACK_STORES, type Store as StoreRow } from "@/lib/orders/types";
 import type { Who } from "@/lib/orders/who";
@@ -8,7 +9,11 @@ import { useBack } from "@/components/orders/back";
 
 const HEADQUARTER_PIN = "4140";
 
-export function ModePick({ onPick }: { onPick: (mode: "operation" | "inventory" | "news") => void }) {
+export function ModePick({
+  onPick,
+}: {
+  onPick: (mode: "operation" | "inventory" | "news") => void;
+}) {
   return (
     <div className="flex min-h-[calc(100dvh-6.5rem)] flex-col items-center justify-center px-5 pb-16">
       <div className="flex -translate-y-4 flex-col items-center text-primary">
@@ -30,8 +35,9 @@ export function ModePick({ onPick }: { onPick: (mode: "operation" | "inventory" 
         <p className="mt-4 pl-[0.38em] font-serif text-base leading-none font-semibold tracking-[0.38em] uppercase">
           Mugunghwa
         </p>
+        <DeadlineBanner className="mt-5 max-w-[16rem] text-center" />
       </div>
-      <div className="mt-12 grid w-full max-w-sm grid-cols-2 gap-3">
+      <div className="mt-10 grid w-full max-w-sm grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => onPick("operation")}
@@ -113,7 +119,8 @@ export function Gate({
         <div className="lg:hidden">
           <BrandLockup align="center" markClass="h-20 w-20" />
         </div>
-        <p className="mt-5 text-[15px] font-medium leading-7 text-ink lg:mt-0">
+        <DeadlineBanner className="mt-5 lg:mt-0" />
+        <p className="mt-2 text-sm leading-6 text-muted">
           매주 수요일 일요일
           <br />
           오후 9시까지 주문 받습니다
@@ -198,7 +205,9 @@ function PinLock({ onCancel, onUnlock }: { onCancel: () => void; onUnlock: () =>
         </button>
       </div>
       <div className="flex flex-1 flex-col items-center justify-center">
-        <p className="font-serif text-[1.65rem] leading-none tracking-tight text-primary">Passcode</p>
+        <p className="font-serif text-[1.65rem] leading-none tracking-tight text-primary">
+          Passcode
+        </p>
         <div className={cn("mt-8 flex justify-center gap-5", wrong && "pin-shake")}>
           {[0, 1, 2, 3].map((index) => (
             <span

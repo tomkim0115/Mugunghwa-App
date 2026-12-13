@@ -8,6 +8,7 @@ import { ManagerView } from "@/components/orders/manager-view";
 import { OwnerView } from "@/components/orders/owner-view";
 import { NewsChat } from "@/components/orders/news-chat";
 import { OperationView } from "@/components/orders/operation-view";
+import { PageTurn } from "@/components/orders/page-turn";
 import { getBoard } from "@/lib/orders/api";
 import { defaultCycle, longLabel } from "@/lib/orders/dates";
 import { FALLBACK_STORES } from "@/lib/orders/types";
@@ -89,14 +90,39 @@ export function OrderApp() {
         "매장")
       : null;
   const whoLabel =
-    who?.kind === "owner" ? "Headquarter" : who?.kind === "invoice" ? "Invoice" : (managerName ?? undefined);
+    who?.kind === "owner"
+      ? "Headquarter"
+      : who?.kind === "invoice"
+        ? "Invoice"
+        : (managerName ?? undefined);
+  const screen = !section
+    ? "home"
+    : section === "operation"
+      ? opStore
+        ? `op:${opStore}`
+        : "op"
+      : section === "news"
+        ? "news"
+        : !who
+          ? "gate"
+          : who.kind === "manager"
+            ? `store:${who.storeId}`
+            : who.kind;
+  const depth = !section ? 0 : section === "operation" && opStore ? 2 : who ? 2 : 1;
+  const prevDepth = useRef(depth);
+  const turn = depth < prevDepth.current ? "back" : "forward";
+  prevDepth.current = depth;
 
   return (
     <>
       {splash === "done" ? null : (
         <div className="fixed inset-0 z-50 grid place-items-center bg-bg">
           <div className="flex -translate-y-10 flex-col items-center text-primary">
-            <span aria-hidden className="block h-[6.75rem] w-[6.75rem] bg-current" style={splashMask} />
+            <span
+              aria-hidden
+              className="block h-[6.75rem] w-[6.75rem] bg-current"
+              style={splashMask}
+            />
             <span aria-hidden className="mt-[1.35rem] h-px w-7 bg-current opacity-70" />
             <p className="mt-[0.85rem] pl-[0.34em] font-serif text-[0.95rem] leading-none font-semibold tracking-[0.34em] uppercase">
               Mugunghwa
@@ -116,48 +142,51 @@ export function OrderApp() {
             : undefined
         }
       >
-      {!section ? (
-        <ModePick onPick={setSection} />
-      ) : section === "operation" ? (
-        <OperationView
-          storeId={opStore}
-          onOpenStore={setOpStore}
-          onCloseStore={() => setOpStore(null)}
-          onLeave={() => {
-            setOpStore(null);
-            setSection(null);
-          }}
-        />
-      ) : section === "news" ? (
-        <NewsChat onLeave={() => setSection(null)} />
-      ) : !who ? (
-        <Gate
-          date={date}
-          dateLabel={longLabel(date)}
-          stores={boardQuery.data?.stores}
-          onPick={enter}
-          onBack={() => setSection(null)}
-        />
-      ) : who.kind === "owner" ? (
-        <OwnerView
-          date={date}
-          onChangeDate={setDate}
-          onLeave={() => leave()}
-        />
-      ) : who.kind === "invoice" ? (
-        <InvoiceView stores={(boardQuery.data?.stores ?? FALLBACK_STORES).filter((store) => store.brand !== "als")} onLeave={() => void leave()} />
-      ) : (
-        <ManagerView
-          key={who.storeId}
-          storeId={who.storeId}
-          storeName={managerName ?? "매장"}
-          date={date}
-          onChangeDate={setDate}
-          onRegisterFlush={registerFlush}
-          onLeave={() => leave()}
-        />
-      )}
-    </Frame>
+        <PageTurn key={screen} dir={turn}>
+          {!section ? (
+            <ModePick onPick={setSection} />
+          ) : section === "operation" ? (
+            <OperationView
+              storeId={opStore}
+              onOpenStore={setOpStore}
+              onCloseStore={() => setOpStore(null)}
+              onLeave={() => {
+                setOpStore(null);
+                setSection(null);
+              }}
+            />
+          ) : section === "news" ? (
+            <NewsChat onLeave={() => setSection(null)} />
+          ) : !who ? (
+            <Gate
+              date={date}
+              dateLabel={longLabel(date)}
+              stores={boardQuery.data?.stores}
+              onPick={enter}
+              onBack={() => setSection(null)}
+            />
+          ) : who.kind === "owner" ? (
+            <OwnerView date={date} onChangeDate={setDate} onLeave={() => leave()} />
+          ) : who.kind === "invoice" ? (
+            <InvoiceView
+              stores={(boardQuery.data?.stores ?? FALLBACK_STORES).filter(
+                (store) => store.brand !== "als",
+              )}
+              onLeave={() => void leave()}
+            />
+          ) : (
+            <ManagerView
+              key={who.storeId}
+              storeId={who.storeId}
+              storeName={managerName ?? "매장"}
+              date={date}
+              onChangeDate={setDate}
+              onRegisterFlush={registerFlush}
+              onLeave={() => leave()}
+            />
+          )}
+        </PageTurn>
+      </Frame>
     </>
   );
 }
