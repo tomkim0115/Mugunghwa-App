@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { deviceMiddleware } from "@/lib/orders/device-middleware";
 import { assertOrderDate } from "@/lib/orders/dates";
 import type { Board, Item, Line, Store, Submission, Supplier, SupplierOrder } from "@/lib/orders/types";
 
@@ -126,6 +127,7 @@ async function readBoard(date: string): Promise<Board> {
 }
 
 export const getBoard = createServerFn({ method: "POST" })
+  .middleware([deviceMiddleware])
   .validator((input: unknown) => parse(z.object({ date: ymd }), input))
   .handler(async ({ data }) => readBoard(data.date));
 
@@ -146,8 +148,11 @@ const saveSchema = z.object({
 });
 
 export const saveStoreOrder = createServerFn({ method: "POST" })
+  .middleware([deviceMiddleware])
   .validator((input: unknown) => parse(saveSchema, input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { requireStoreAccess } = await import("@/lib/orders/desk.server");
+    requireStoreAccess(context.userId, data.storeId);
     assertOrderDate(data.date);
     const sql = await ensureCycle(data.date);
     const stores = await sql<{ id: string }>`select id from stores where id = ${data.storeId}`;
@@ -207,10 +212,13 @@ export const saveStoreOrder = createServerFn({ method: "POST" })
   });
 
 export const setSupplierOrdered = createServerFn({ method: "POST" })
+  .middleware([deviceMiddleware])
   .validator((input: unknown) =>
     parse(z.object({ date: ymd, supplierId: idSchema, ordered: z.boolean() }), input),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { requireOwner } = await import("@/lib/orders/desk.server");
+    requireOwner(context.userId);
     assertOrderDate(data.date);
     const sql = await ensureCycle(data.date);
     const suppliers = await sql<{ id: string }>`select id from suppliers where id = ${data.supplierId}`;
@@ -234,6 +242,7 @@ export const setSupplierOrdered = createServerFn({ method: "POST" })
   });
 
 export const renameStores = createServerFn({ method: "POST" })
+  .middleware([deviceMiddleware])
   .validator((input: unknown) =>
     parse(
       z.object({
@@ -242,7 +251,9 @@ export const renameStores = createServerFn({ method: "POST" })
       input,
     ),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { requireOwner } = await import("@/lib/orders/desk.server");
+    requireOwner(context.userId);
     const { getSql } = await import("@/lib/db");
     const sql = await getSql();
     for (const store of data.stores) {
@@ -256,8 +267,11 @@ export const renameStores = createServerFn({ method: "POST" })
   });
 
 export const addSupplier = createServerFn({ method: "POST" })
+  .middleware([deviceMiddleware])
   .validator((input: unknown) => parse(z.object({ name: nameSchema }), input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { requireOwner } = await import("@/lib/orders/desk.server");
+    requireOwner(context.userId);
     const { getSql } = await import("@/lib/db");
     const sql = await getSql();
     const name = data.name.trim();
@@ -270,6 +284,7 @@ export const addSupplier = createServerFn({ method: "POST" })
   });
 
 export const addItem = createServerFn({ method: "POST" })
+  .middleware([deviceMiddleware])
   .validator((input: unknown) =>
     parse(
       z.object({
@@ -280,7 +295,9 @@ export const addItem = createServerFn({ method: "POST" })
       input,
     ),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { requireOwner } = await import("@/lib/orders/desk.server");
+    requireOwner(context.userId);
     const { getSql } = await import("@/lib/db");
     const sql = await getSql();
     const suppliers = await sql<{ id: string }>`select id from suppliers where id = ${data.supplierId}`;
@@ -301,8 +318,11 @@ export const addItem = createServerFn({ method: "POST" })
   });
 
 export const renameItem = createServerFn({ method: "POST" })
+  .middleware([deviceMiddleware])
   .validator((input: unknown) => parse(z.object({ itemId: idSchema, name: z.string().trim().min(1).max(48) }), input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { requireOwner } = await import("@/lib/orders/desk.server");
+    requireOwner(context.userId);
     const { getSql } = await import("@/lib/db");
     const sql = await getSql();
     const name = data.name.trim();
@@ -322,8 +342,11 @@ export const renameItem = createServerFn({ method: "POST" })
   });
 
 export const setItemActive = createServerFn({ method: "POST" })
+  .middleware([deviceMiddleware])
   .validator((input: unknown) => parse(z.object({ itemId: idSchema, active: z.boolean() }), input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { requireOwner } = await import("@/lib/orders/desk.server");
+    requireOwner(context.userId);
     const { getSql } = await import("@/lib/db");
     const sql = await getSql();
     const updated = await sql<{ id: string }>`
@@ -337,8 +360,11 @@ const imageSchema = z.string().trim().min(32).max(1_800_000).startsWith("data:im
 const companySchema = z.string().trim().min(1).max(40);
 
 export const listInvoices = createServerFn({ method: "POST" })
+  .middleware([deviceMiddleware])
   .validator((input: unknown) => parse(z.object({ storeId: idSchema, company: companySchema }), input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { requireInvoiceAccess } = await import("@/lib/orders/desk.server");
+    requireInvoiceAccess(context.userId);
     const { getSql } = await import("@/lib/db");
     const sql = await getSql();
     const rows = await sql<{ id: string; created_at: string; image: string }>`
@@ -352,8 +378,11 @@ export const listInvoices = createServerFn({ method: "POST" })
   });
 
 export const invoiceCounts = createServerFn({ method: "POST" })
+  .middleware([deviceMiddleware])
   .validator((input: unknown) => parse(z.object({}).optional(), input ?? {}))
-  .handler(async () => {
+  .handler(async ({ context }) => {
+    const { requireInvoiceAccess } = await import("@/lib/orders/desk.server");
+    requireInvoiceAccess(context.userId);
     const { getSql } = await import("@/lib/db");
     const sql = await getSql();
     const rows = await sql<{ store_id: string; company: string | null; n: unknown }>`
@@ -367,10 +396,13 @@ export const invoiceCounts = createServerFn({ method: "POST" })
   });
 
 export const addInvoice = createServerFn({ method: "POST" })
+  .middleware([deviceMiddleware])
   .validator((input: unknown) =>
     parse(z.object({ storeId: idSchema, company: companySchema, image: imageSchema }), input),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { requireInvoiceAccess } = await import("@/lib/orders/desk.server");
+    requireInvoiceAccess(context.userId);
     const { getSql } = await import("@/lib/db");
     const sql = await getSql();
     const stores = await sql<{ id: string }>`select id from stores where id = ${data.storeId}`;
@@ -384,8 +416,11 @@ export const addInvoice = createServerFn({ method: "POST" })
   });
 
 export const deleteInvoice = createServerFn({ method: "POST" })
+  .middleware([deviceMiddleware])
   .validator((input: unknown) => parse(z.object({ id: idSchema }), input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { requireInvoiceAccess } = await import("@/lib/orders/desk.server");
+    requireInvoiceAccess(context.userId);
     const { getSql } = await import("@/lib/db");
     const sql = await getSql();
     await sql`delete from invoices where id = ${data.id}`;

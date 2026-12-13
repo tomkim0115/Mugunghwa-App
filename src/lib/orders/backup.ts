@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { deviceMiddleware } from "@/lib/orders/device-middleware";
 
 const TABLE_NAME = /^[a-z_][a-z0-9_]*$/;
 
@@ -11,12 +12,15 @@ function jsonRows(value: unknown): Json[] {
 
 /** Read every public table. Does not insert, update, or delete. */
 export const exportBackup = createServerFn({ method: "POST" })
+  .middleware([deviceMiddleware])
   .validator((input: unknown) => {
     const result = z.object({}).safeParse(input ?? {});
     if (!result.success) throw new Error("백업을 받지 못했습니다.");
     return result.data;
   })
-  .handler(async () => {
+  .handler(async ({ context }) => {
+    const { requireOwner } = await import("@/lib/orders/desk.server");
+    requireOwner(context.userId);
     const { getSql } = await import("@/lib/db");
     const sql = await getSql();
     const tables = await sql<{ table_name: string }>`

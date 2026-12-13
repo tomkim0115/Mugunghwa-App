@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Search } from "lucide-react";
 import { toast } from "sonner";
 import { CycleBar } from "@/components/orders/cycle-bar";
+import { QtyStepper } from "@/components/orders/qty-stepper";
 import { getBoard, saveStoreOrder } from "@/lib/orders/api";
 import { cleanQty } from "@/lib/orders/format";
 import type { Board } from "@/lib/orders/types";
@@ -29,7 +30,8 @@ function sameLines(a: Draft["lines"], b: Draft["lines"]) {
   for (const key of keys) {
     const left = a[key];
     const right = b[key];
-    if ((left?.qty ?? 0) !== (right?.qty ?? 0) || (left?.note ?? "") !== (right?.note ?? "")) return false;
+    if ((left?.qty ?? 0) !== (right?.qty ?? 0) || (left?.note ?? "") !== (right?.note ?? ""))
+      return false;
   }
   return true;
 }
@@ -84,7 +86,8 @@ export function ManagerView({
     placeholderData: (previous) => previous,
   });
   const esRef = useRef(false);
-  esRef.current = (query.data?.stores.find((store) => store.id === storeId)?.brand ?? "mugunghwa") === "als";
+  esRef.current =
+    (query.data?.stores.find((store) => store.id === storeId)?.brand ?? "mugunghwa") === "als";
 
   const [draft, setDraft] = useState<Draft | null>(null);
   const [queryText, setQueryText] = useState("");
@@ -138,7 +141,13 @@ export function ManagerView({
         return true;
       })
       .catch((error: unknown) => {
-        toast(error instanceof Error ? error.message : esRef.current ? "No se pudo guardar." : "저장하지 못했습니다.");
+        toast(
+          error instanceof Error
+            ? error.message
+            : esRef.current
+              ? "No se pudo guardar."
+              : "저장하지 못했습니다.",
+        );
         return false;
       });
     chain.current = run.then(() => undefined);
@@ -196,7 +205,8 @@ export function ManagerView({
   const filledCount = draft ? payloadOf(draft).length : 0;
 
   const storeBrand = board?.stores.find((store) => store.id === storeId)?.brand ?? "mugunghwa";
-  const catalogItems = board?.items.filter((item) => (item.brand || "mugunghwa") === storeBrand) ?? [];
+  const catalogItems =
+    board?.items.filter((item) => (item.brand || "mugunghwa") === storeBrand) ?? [];
   const waitingCatalog = storeBrand !== "mugunghwa" && catalogItems.length === 0;
 
   const groups = useMemo(() => {
@@ -268,7 +278,11 @@ export function ManagerView({
       <div className="sticky top-0 z-20 border-b border-line bg-bg px-5 pb-3 pt-3">
         <div className="flex items-center justify-between lg:hidden">
           <p className="text-xl font-semibold tracking-tight">{resolvedName}</p>
-          <button type="button" onClick={onLeave} className="h-9 shrink-0 rounded-full bg-primary px-3 text-sm font-semibold text-primary-ink">
+          <button
+            type="button"
+            onClick={onLeave}
+            className="h-9 shrink-0 rounded-full bg-primary px-3 text-sm font-semibold text-primary-ink"
+          >
             {es ? "Atrás" : "뒤로가기"}
           </button>
         </div>
@@ -276,58 +290,58 @@ export function ManagerView({
           <CycleBar date={date} onChange={onChangeDate} lang={es ? "es" : "ko"} />
         </div>
         {waitingCatalog ? null : (
-        <>
-        <label className="mt-2.5 flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-4">
-          <Search className="size-4 text-muted" />
-          <input
-            value={queryText}
-            onChange={(event) => setQueryText(event.target.value)}
-            placeholder={es ? "Buscar" : "품목 찾기"}
-            className="w-full bg-transparent text-base outline-none placeholder:text-muted"
-          />
-        </label>
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            aria-pressed={!filledOnly && !jetroOnly && !vendorOnly}
-            onClick={() => {
-              setFilledOnly(false);
-              setJetroOnly(false);
-              setVendorOnly(null);
-            }}
-            className={chip(!filledOnly && !jetroOnly && !vendorOnly)}
-          >
-            {es ? "Todo" : "전체"}
-          </button>
-          <button
-            type="button"
-            aria-pressed={filledOnly}
-            onClick={() => setFilledOnly((value) => !value)}
-            className={chip(filledOnly)}
-          >
-            {es ? "Solo pedidos" : "담은 것만"}
-          </button>
-          {(es ? ALS_COMPANIES : MUGUNG_COMPANIES).map((name) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={name === "Jetro" ? jetroOnly : vendorOnly === name}
-              onClick={() => {
-                if (name === "Jetro") {
-                  setJetroOnly((value) => !value);
+          <>
+            <label className="mt-2.5 flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-4">
+              <Search className="size-4 text-muted" />
+              <input
+                value={queryText}
+                onChange={(event) => setQueryText(event.target.value)}
+                placeholder={es ? "Buscar" : "품목 찾기"}
+                className="w-full bg-transparent text-base outline-none placeholder:text-muted"
+              />
+            </label>
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                aria-pressed={!filledOnly && !jetroOnly && !vendorOnly}
+                onClick={() => {
+                  setFilledOnly(false);
+                  setJetroOnly(false);
                   setVendorOnly(null);
-                  return;
-                }
-                setVendorOnly((current) => (current === name ? null : name));
-                setJetroOnly(false);
-              }}
-              className={chip(name === "Jetro" ? jetroOnly : vendorOnly === name)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-        </>
+                }}
+                className={chip(!filledOnly && !jetroOnly && !vendorOnly)}
+              >
+                {es ? "Todo" : "전체"}
+              </button>
+              <button
+                type="button"
+                aria-pressed={filledOnly}
+                onClick={() => setFilledOnly((value) => !value)}
+                className={chip(filledOnly)}
+              >
+                {es ? "Solo pedidos" : "담은 것만"}
+              </button>
+              {(es ? ALS_COMPANIES : MUGUNG_COMPANIES).map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={name === "Jetro" ? jetroOnly : vendorOnly === name}
+                  onClick={() => {
+                    if (name === "Jetro") {
+                      setJetroOnly((value) => !value);
+                      setVendorOnly(null);
+                      return;
+                    }
+                    setVendorOnly((current) => (current === name ? null : name));
+                    setJetroOnly(false);
+                  }}
+                  className={chip(name === "Jetro" ? jetroOnly : vendorOnly === name)}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          </>
         )}
       </div>
 
@@ -343,8 +357,14 @@ export function ManagerView({
           query.isError ? (
             <div className="rounded-2xl border border-line bg-surface p-5">
               <p className="font-medium">{es ? "No se pudo abrir." : "장부를 열지 못했습니다."}</p>
-              <p className="mt-1 text-sm text-muted">{es ? "Inténtalo de nuevo." : "다시 열어 주세요."}</p>
-              <button type="button" onClick={() => void query.refetch()} className="mt-4 h-11 rounded-full bg-primary px-4 text-sm font-semibold text-primary-ink">
+              <p className="mt-1 text-sm text-muted">
+                {es ? "Inténtalo de nuevo." : "다시 열어 주세요."}
+              </p>
+              <button
+                type="button"
+                onClick={() => void query.refetch()}
+                className="mt-4 h-11 rounded-full bg-primary px-4 text-sm font-semibold text-primary-ink"
+              >
                 {es ? "Reintentar" : "다시 시도"}
               </button>
             </div>
@@ -354,9 +374,13 @@ export function ManagerView({
         ) : (
           <>
             {waitingCatalog ? (
-              <p className="mt-10 text-center text-sm text-muted">{es ? "Preparando la lista." : "품목 목록을 준비 중입니다."}</p>
+              <p className="mt-10 text-center text-sm text-muted">
+                {es ? "Preparando la lista." : "품목 목록을 준비 중입니다."}
+              </p>
             ) : groups.length === 0 ? (
-              <p className="mt-6 text-sm text-muted">{es ? "No hay artículos." : "찾는 품목이 없습니다."}</p>
+              <p className="mt-6 text-sm text-muted">
+                {es ? "No hay artículos." : "찾는 품목이 없습니다."}
+              </p>
             ) : (
               <div className="space-y-5">
                 {groups.map((group) => (
@@ -365,35 +389,19 @@ export function ManagerView({
                       {group.items.map((item) => {
                         const qty = draft.lines[item.id]?.qty ?? 0;
                         return (
-                          <div key={item.id} className="flex items-center gap-2 border-b border-line py-2.5 last:border-b-0">
+                          <div
+                            key={item.id}
+                            className="flex items-center gap-2 border-b border-line py-2.5 last:border-b-0"
+                          >
                             <p className="min-w-0 flex-1 font-medium leading-snug">{item.name}</p>
-                            <div className="flex shrink-0 items-center gap-1">
-                            <button
-                              type="button"
-                              aria-label={es ? `Bajar ${item.name}` : `${item.name} 수량 줄이기`}
-                              disabled={qty <= 0}
-                              onClick={() => bump(item.id, -1)}
-                              className="grid size-10 place-items-center rounded-full bg-bg text-lg text-muted active:opacity-70 disabled:opacity-40"
-                            >
-                              −
-                            </button>
-                            <input
-                              aria-label={es ? `Cantidad de ${item.name}` : `${item.name} 수량`}
-                              inputMode="decimal"
-                              value={qty === 0 ? "0" : String(qty)}
-                              onChange={(event) => setQty(item.id, event.target.value)}
-                              onFocus={(event) => event.currentTarget.select()}
-                              className="w-8 bg-transparent text-center text-base tabular-nums outline-none"
+                            <QtyStepper
+                              qty={qty}
+                              onDelta={(delta) => bump(item.id, delta)}
+                              onType={(raw) => setQty(item.id, raw)}
+                              decLabel={es ? `Bajar ${item.name}` : `${item.name} 수량 줄이기`}
+                              incLabel={es ? `Subir ${item.name}` : `${item.name} 수량 늘리기`}
+                              qtyLabel={es ? `Cantidad de ${item.name}` : `${item.name} 수량`}
                             />
-                            <button
-                              type="button"
-                              aria-label={es ? `Subir ${item.name}` : `${item.name} 수량 늘리기`}
-                              onClick={() => bump(item.id, 1)}
-                              className="grid size-10 place-items-center rounded-full bg-primary text-lg text-primary-ink active:opacity-80"
-                            >
-                              +
-                            </button>
-                            </div>
                           </div>
                         );
                       })}
@@ -404,38 +412,42 @@ export function ManagerView({
             )}
 
             {waitingCatalog ? null : (
-            <label className="mt-6 block">
-              <span className="text-sm font-medium">{es ? "Nota" : "매장 메모"}</span>
-              <textarea
-                value={draft?.memo ?? ""}
-                onChange={(event) => updateDraft((prev) => ({ ...prev, memo: event.target.value.slice(0, 120) }))}
-                placeholder={es ? "Escribe una nota" : "추가 요청 사항을 적어주세요"}
-                rows={3}
-                className="mt-2 w-full resize-none rounded-2xl border border-line bg-surface px-4 py-3 text-base outline-none placeholder:text-muted"
-              />
-            </label>
+              <label className="mt-6 block">
+                <span className="text-sm font-medium">{es ? "Nota" : "매장 메모"}</span>
+                <textarea
+                  value={draft?.memo ?? ""}
+                  onChange={(event) =>
+                    updateDraft((prev) => ({ ...prev, memo: event.target.value.slice(0, 120) }))
+                  }
+                  placeholder={es ? "Escribe una nota" : "추가 요청 사항을 적어주세요"}
+                  rows={3}
+                  className="mt-2 w-full resize-none rounded-2xl border border-line bg-surface px-4 py-3 text-base outline-none placeholder:text-muted"
+                />
+              </label>
             )}
           </>
         )}
       </div>
 
       {waitingCatalog ? null : (
-      <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-line bg-surface lg:left-sidebar">
-        <div className="bar-pad mx-auto flex w-full max-w-xl items-center gap-3 px-5 pt-3">
-          <p className="min-w-14 text-sm text-muted">
-            {es ? "Artículos" : "담은 품목"}
-            <span className="mt-0.5 block text-xl font-semibold tabular-nums text-ink">{filledCount}</span>
-          </p>
-          <button
-            type="button"
-            disabled={!draft || sending}
-            onClick={() => void send()}
-            className="h-12 flex-1 rounded-full bg-primary text-base font-semibold text-primary-ink disabled:opacity-40"
-          >
-            {sendLabel}
-          </button>
+        <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-line bg-surface lg:left-sidebar">
+          <div className="bar-pad mx-auto flex w-full max-w-xl items-center gap-3 px-5 pt-3">
+            <p className="min-w-14 text-sm text-muted">
+              {es ? "Artículos" : "담은 품목"}
+              <span className="mt-0.5 block text-xl font-semibold tabular-nums text-ink">
+                {filledCount}
+              </span>
+            </p>
+            <button
+              type="button"
+              disabled={!draft || sending}
+              onClick={() => void send()}
+              className="h-12 flex-1 rounded-full bg-primary text-base font-semibold text-primary-ink disabled:opacity-40"
+            >
+              {sendLabel}
+            </button>
+          </div>
         </div>
-      </div>
       )}
     </div>
   );
