@@ -87,6 +87,25 @@ export function pinMatches(pin: string, expected: string | null | undefined) {
   return safeEqual(pin, expected);
 }
 
+/**
+ * Which passcode unlocks a privileged desk.
+ * - owner / invoice: always the HQ passcode (`ownerPin`).
+ * - operation: `operationPin` when set; otherwise the same HQ passcode (safe
+ *   fallback so deploys that have not set ORDERS_OPERATION_PIN yet keep working).
+ * When `operationPin` is set, the HQ passcode does **not** unlock Operation.
+ */
+export function pinMatchesDesk(
+  desk: "owner" | "invoice" | "operation",
+  pin: string,
+  ownerPin: string | null | undefined,
+  operationPin: string | null | undefined,
+) {
+  if (desk === "operation") {
+    return pinMatches(pin, operationPin ?? ownerPin ?? null);
+  }
+  return pinMatches(pin, ownerPin);
+}
+
 export type PinThrottle = {
   allowed(key: string, now?: number): boolean;
   fail(key: string, now?: number): void;
