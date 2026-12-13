@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { authMiddleware } from "@/lib/auth/middleware";
 
 const ymd = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const monthId = z.string().regex(/^\d{4}-\d{2}$/);
@@ -488,8 +489,11 @@ function enqueueSave<T>(id: string, run: () => Promise<T>): Promise<T> {
 }
 
 export const getOperationMonth = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
   .validator((input: unknown) => parse(z.object({ month: monthId }), input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { requireOperationAccess } = await import("@/lib/orders/desk.server");
+    requireOperationAccess(context.userId);
     const { getSql } = await import("@/lib/db");
     const sql = await getSql();
     const stores = await sql<{ id: string; name: string }>`
@@ -522,8 +526,11 @@ export const getOperationMonth = createServerFn({ method: "POST" })
   });
 
 export const getClose = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
   .validator((input: unknown) => parse(z.object({ storeId: z.string().min(1).max(40), date: ymd }), input))
-  .handler(async ({ data }): Promise<CloseReport> => {
+  .handler(async ({ data, context }): Promise<CloseReport> => {
+    const { requireOperationAccess } = await import("@/lib/orders/desk.server");
+    requireOperationAccess(context.userId, data.storeId);
     const { getSql } = await import("@/lib/db");
     const sql = await getSql();
     const loaded = await loadReport(sql, `${data.storeId}:${data.date}`, false);
@@ -531,8 +538,11 @@ export const getClose = createServerFn({ method: "POST" })
   });
 
 export const saveClose = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
   .validator((input: unknown) => parse(saveSchema, input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { requireOperationAccess } = await import("@/lib/orders/desk.server");
+    requireOperationAccess(context.userId, data.storeId);
     const { withSqlTransaction } = await import("@/lib/db");
     const id = `${data.storeId}:${data.date}`;
     return enqueueSave(id, () =>
@@ -580,8 +590,11 @@ export const saveClose = createServerFn({ method: "POST" })
   });
 
 export const getStoreTips = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
   .validator((input: unknown) => parse(z.object({ storeId: z.string().min(1).max(40), month: monthId }), input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { requireOperationAccess } = await import("@/lib/orders/desk.server");
+    requireOperationAccess(context.userId, data.storeId);
     const { getSql } = await import("@/lib/db");
     const sql = await getSql();
     const days = await sql<{

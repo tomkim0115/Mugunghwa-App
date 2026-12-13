@@ -1,12 +1,12 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { ClipboardList, Delete, MessageCircle, Package, Receipt, Store } from "lucide-react";
 import { BrandLockup } from "@/components/orders/mark";
 import { FALLBACK_STORES, type Store as StoreRow } from "@/lib/orders/types";
+import { enterInvoice, enterStore, unlockOwner } from "@/lib/orders/desk";
 import type { Who } from "@/lib/orders/who";
 import { cn } from "@/lib/cn";
 import { useBack } from "@/components/orders/back";
-
-const HEADQUARTER_PIN = "4140";
 
 export function ModePick({
   onPick,
@@ -84,6 +84,8 @@ export function Gate({
   onBack?: () => void;
 }) {
   const [lock, setLock] = useState(false);
+  const enterStoreFn = useServerFn(enterStore);
+  const enterInvoiceFn = useServerFn(enterInvoice);
   useBack(() => {
     if (lock) setLock(false);
     else onBack?.();
@@ -139,13 +141,19 @@ export function Gate({
             key={store.id}
             title={store.name}
             icon={<Store className="size-5" />}
-            onClick={() => onPick({ kind: "manager", storeId: store.id })}
+            onClick={() => {
+              void enterStoreFn({ data: { storeId: store.id } }).then(() =>
+                onPick({ kind: "manager", storeId: store.id }),
+              );
+            }}
           />
         ))}
         <RoleCard
           title="Invoice"
           icon={<Receipt className="size-5" />}
-          onClick={() => onPick({ kind: "invoice" })}
+          onClick={() => {
+            void enterInvoiceFn().then(() => onPick({ kind: "invoice" }));
+          }}
         />
       </div>
     </div>
@@ -157,25 +165,35 @@ function PinLock({ onCancel, onUnlock }: { onCancel: () => void; onUnlock: () =>
   const [wrong, setWrong] = useState(false);
   const digitsRef = useRef("");
   const wrongRef = useRef(false);
+  const busyRef = useRef(false);
+  const unlock = useServerFn(unlockOwner);
 
-  const press = (key: string) => {
-    if (wrongRef.current) return;
-    const next = (digitsRef.current + key).slice(0, 4);
-    digitsRef.current = next;
-    setDigits(next);
-    if (next.length < 4) return;
-    if (next === HEADQUARTER_PIN) {
-      onUnlock();
-      return;
-    }
+  const shake = () => {
     wrongRef.current = true;
     setWrong(true);
     window.setTimeout(() => {
       digitsRef.current = "";
       wrongRef.current = false;
+      busyRef.current = false;
       setDigits("");
       setWrong(false);
     }, 280);
+  };
+
+  const press = (key: string) => {
+    if (wrongRef.current || busyRef.current) return;
+    const next = (digitsRef.current + key).slice(0, 4);
+    digitsRef.current = next;
+    setDigits(next);
+    if (next.length < 4) return;
+    busyRef.current = true;
+    void unlock({ data: { pin: next } }).then(
+      () => {
+        busyRef.current = false;
+        onUnlock();
+      },
+      () => shake(),
+    );
   };
 
   const erase = () => {

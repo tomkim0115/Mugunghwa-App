@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { authMiddleware } from "@/lib/auth/middleware";
 
 const authorSchema = z.string().trim().min(1).max(32);
 const imageSchema = z.string().trim().min(32).max(1_800_000).startsWith("data:image/");
@@ -48,10 +49,12 @@ async function rows() {
 }
 
 export const listChat = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
   .validator((input: unknown) => parse(z.object({}).optional(), input ?? {}))
   .handler(async () => rows());
 
 export const sendChat = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
   .validator((input: unknown) => parse(sendSchema, input))
   .handler(async ({ data }) => {
     const { getSql } = await import("@/lib/db");
