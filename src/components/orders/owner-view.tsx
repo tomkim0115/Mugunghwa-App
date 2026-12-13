@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Copy, Settings } from "lucide-react";
+import { Copy, Download, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { CycleBar } from "@/components/orders/cycle-bar";
 import { SettingsSheet } from "@/components/orders/settings-sheet";
 import { getBoard } from "@/lib/orders/api";
+import { exportBackup } from "@/lib/orders/backup";
 import { formatQty, formatSupplierOrder, type OrderRow } from "@/lib/orders/format";
 import { messageDate } from "@/lib/orders/dates";
 import type { Board, Item } from "@/lib/orders/types";
@@ -90,6 +91,8 @@ export function OwnerView({
   onLeave: () => void;
 }) {
   const getBoardFn = useServerFn(getBoard);
+  const exportBackupFn = useServerFn(exportBackup);
+  const [backingUp, setBackingUp] = useState(false);
   const query = useQuery({
     queryKey: ["board", date],
     queryFn: () => getBoardFn({ data: { date } }),
@@ -124,6 +127,27 @@ export function OwnerView({
   const picked = Boolean(storeFilter || vendorFilter);
   const groups = picked ? view.groups : [];
   const jetro = picked ? view.jetro : [];
+
+  const downloadBackup = async () => {
+    if (backingUp) return;
+    setBackingUp(true);
+    try {
+      const backup = await exportBackupFn({ data: {} });
+      const file = new Blob([JSON.stringify(backup)], { type: "application/json" });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      const stamp = backup.exportedAt.slice(0, 10);
+      link.href = url;
+      link.download = `mugunghwa-backup-${stamp}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      toast("데이터 백업을 내려받았습니다.");
+    } catch {
+      toast("백업을 받지 못했습니다.");
+    } finally {
+      setBackingUp(false);
+    }
+  };
 
   const copyText = async (text: string, ok: string) => {
     try {
@@ -206,6 +230,15 @@ export function OwnerView({
             </button>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={() => void downloadBackup()}
+          disabled={backingUp}
+          className="mb-3 flex h-11 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface text-sm font-semibold disabled:opacity-60"
+        >
+          <Download className="size-4" />
+          {backingUp ? "백업 받는 중" : "데이터 백업 다운로드"}
+        </button>
         <CycleBar date={date} onChange={onChangeDate} />
 
         {!board ? (

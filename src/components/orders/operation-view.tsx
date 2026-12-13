@@ -1706,7 +1706,7 @@ function CloseForm({
                 ).map(([name, amount]) => (
                   <div key={name} className="rounded-[1.1rem] border border-[#e4d3ae] bg-surface px-2 py-3 text-center">
                     <p className="text-[12px] text-muted">{name}</p>
-                    <p className="mt-1 font-serif text-lg tabular-nums">{money(amount)}</p>
+                    <p className="mt-1 font-serif text-lg tabular-nums">{money(amount as number)}</p>
                   </div>
                 ))}
               </div>
