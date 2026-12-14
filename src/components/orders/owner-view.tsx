@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, Download, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { CycleBar } from "@/components/orders/cycle-bar";
+import { DeadlineBanner } from "@/components/orders/deadline-banner";
 import { SettingsSheet } from "@/components/orders/settings-sheet";
 import { getBoard } from "@/lib/orders/api";
 import { exportBackup } from "@/lib/orders/backup";
@@ -284,16 +285,18 @@ export function OwnerView({
     );
   };
 
+  const copyProgress = stacked.length === 0 ? 0 : copied.filter((n) => stacked.some((g) => g.supplier.name === n)).length / stacked.length;
+
   return (
     <div>
       <div className="px-5 pb-32 pt-3">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="min-w-0 text-xl font-semibold tracking-tight">Headquarter</p>
+          <p className="min-w-0 font-display text-2xl font-bold tracking-tight">Headquarter</p>
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => setSettings(true)}
-              className="grid size-9 place-items-center rounded-full border border-line bg-surface"
+              className="grid size-10 place-items-center rounded-full border border-line bg-surface"
               aria-label="품목과 매장 이름"
             >
               <Settings className="size-4" />
@@ -301,17 +304,18 @@ export function OwnerView({
             <button
               type="button"
               onClick={onLeave}
-              className="h-9 shrink-0 rounded-full bg-primary px-3 text-sm font-semibold text-primary-ink lg:hidden"
+              className="h-10 shrink-0 rounded-full bg-primary px-3.5 text-sm font-semibold text-primary-ink lg:hidden"
             >
               뒤로가기
             </button>
           </div>
         </div>
+        <DeadlineBanner compact className="mb-3" />
         <button
           type="button"
           onClick={() => void downloadBackup()}
           disabled={backingUp}
-          className="mb-3 flex h-11 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface text-sm font-semibold disabled:opacity-60"
+          className="mb-3 flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface text-sm font-semibold disabled:opacity-60"
         >
           <Download className="size-4" />
           {backingUp ? "백업 받는 중" : "데이터 백업 다운로드"}
@@ -338,6 +342,16 @@ export function OwnerView({
           )
         ) : (
           <>
+            <div className="mt-4">
+              <div className="progress-track mb-2">
+                <span style={{ width: `${Math.max(6, copyProgress * 100)}%` }} />
+              </div>
+              <p className="text-sm text-muted">
+                업체 보내기 {copied.filter((n) => stacked.some((g) => g.supplier.name === n)).length}/
+                {stacked.length || 0}
+              </p>
+            </div>
+
             <div className="mt-4 grid grid-cols-2 gap-2">
               {board.stores.map((store) => {
                 const tone = storeTone(board, store.id);
@@ -357,7 +371,7 @@ export function OwnerView({
                       setStoreFilter(next);
                     }}
                     className={cn(
-                      "min-h-20 rounded-2xl px-2 py-3 text-center",
+                      "min-h-24 rounded-[1.25rem] px-2 py-3 text-center shadow-[0_12px_28px_rgba(0,0,0,0.2)]",
                       tone.tone === "sent" && "bg-pine-soft text-pine",
                       tone.tone === "draft" && "bg-primary-soft text-primary",
                       tone.tone === "wait" && "border border-line bg-surface text-muted",
@@ -375,7 +389,10 @@ export function OwnerView({
             <div className="mt-3 flex flex-wrap gap-1.5">{companies.map(vendorChip)}</div>
 
             {shownCount === 0 ? (
-              <p className="mt-8 text-center text-sm text-muted">아직 담긴 주문이 없습니다.</p>
+              <div className="mt-8 rounded-[1.35rem] border border-line bg-surface px-5 py-10 text-center">
+                <p className="font-display text-xl font-bold">아직 담긴 주문이 없어요</p>
+                <p className="mt-2 text-sm text-muted">매장에서 수량을 담으면 여기에 모입니다.</p>
+              </div>
             ) : (
               <div className="mt-5 space-y-4">
                 {stacked.map((group) => {
@@ -389,17 +406,17 @@ export function OwnerView({
                     <section
                       key={group.supplier.id}
                       className={cn(
-                        "rounded-2xl border bg-surface",
-                        done ? "border-pine" : "border-line",
+                        "rounded-[1.35rem] border bg-surface shadow-[0_18px_40px_rgba(0,0,0,0.28)]",
+                        done ? "border-pine success-burst" : "border-line",
                       )}
                     >
                       <header className="border-b border-line px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <h2 className="min-w-0 flex-1 truncate font-semibold">
+                          <h2 className="min-w-0 flex-1 truncate font-display text-xl font-bold">
                             {group.supplier.name}
                           </h2>
                           {done ? (
-                            <span className="inline-flex items-center gap-1 text-sm font-medium text-pine">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-pine-soft px-2.5 py-1 text-sm font-medium text-pine">
                               <Check className="size-4" strokeWidth={2.5} />
                               복사함
                             </span>
@@ -409,14 +426,14 @@ export function OwnerView({
                           <button
                             type="button"
                             onClick={() => copySupplier(group.supplier.name, group.rows)}
-                            className="h-11 flex-1 rounded-full bg-primary text-sm font-semibold text-primary-ink"
+                            className="h-12 flex-1 rounded-full bg-primary text-sm font-semibold text-primary-ink"
                           >
                             복사
                           </button>
                           <button
                             type="button"
                             onClick={() => void sendText(orderText, group.supplier.name)}
-                            className="h-11 flex-[1.4] rounded-full border border-line bg-bg text-sm font-semibold"
+                            className="h-12 flex-[1.4] rounded-full border border-line bg-bg text-sm font-semibold"
                           >
                             카톡·문자로 보내기
                           </button>
@@ -450,14 +467,14 @@ export function OwnerView({
         )}
       </div>
 
-      <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-line bg-surface lg:left-sidebar">
+      <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md lg:left-sidebar">
         <div className="bar-pad mx-auto flex w-full max-w-xl items-center gap-3 px-5 pt-3">
           <p className="min-w-16 text-sm text-muted">품목 {shownCount}</p>
           <button
             type="button"
             disabled={!board || shownCount === 0}
             onClick={copyAll}
-            className="h-12 flex-1 rounded-full bg-primary text-base font-semibold text-primary-ink disabled:opacity-40"
+            className="h-14 flex-1 rounded-full bg-primary text-base font-semibold text-primary-ink disabled:opacity-40"
           >
             {vendorFilter
               ? `${vendorFilter} 주문 복사`

@@ -50,12 +50,12 @@ function ChatScreen({ onLeave }: { onLeave: () => void }) {
   return (
     <div ref={root} className="fixed inset-x-0 top-0 z-40 flex flex-col bg-bg lg:left-sidebar">
       <div className="flex items-center justify-between gap-3 px-5 pt-3">
-        <p className="min-w-0 truncate font-serif text-xl leading-none">News Chat Room</p>
+        <p className="min-w-0 truncate font-display text-2xl font-bold leading-none">News Chat Room</p>
         <button
           type="button"
           tabIndex={-1}
           onClick={onLeave}
-          className="h-9 shrink-0 rounded-full bg-primary px-3 text-sm font-semibold text-primary-ink"
+          className="h-10 shrink-0 rounded-full bg-primary px-3.5 text-sm font-semibold text-primary-ink"
         >
           뒤로가기
         </button>

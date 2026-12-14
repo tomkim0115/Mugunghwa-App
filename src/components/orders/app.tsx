@@ -127,7 +127,7 @@ export function OrderApp() {
               style={splashMask}
             />
             <span aria-hidden className="mt-[1.35rem] h-px w-7 bg-current opacity-70" />
-            <p className="mt-[0.85rem] pl-[0.34em] font-serif text-[0.95rem] leading-none font-semibold tracking-[0.34em] uppercase">
+            <p className="mt-[0.85rem] pl-[0.34em] font-display text-[0.95rem] leading-none font-bold tracking-[0.34em] uppercase">
               Mugunghwa
             </p>
           </div>

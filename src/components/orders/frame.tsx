@@ -203,7 +203,7 @@ function FrameBody({
   }, [Boolean(onSwitch)]);
 
   return (
-    <div className="min-h-screen bg-bg text-ink">
+    <div className="min-h-screen text-ink">
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-sidebar flex-col justify-between bg-primary px-8 py-10 text-primary-ink lg:flex">
         <div>
           <BrandLockup tone="crimson" markClass="h-16 w-16" />
@@ -239,8 +239,8 @@ function FrameBody({
       <div className="h-1.5 bg-primary lg:hidden" />
       <div className="lg:pl-sidebar">
         <div className="relative mx-auto min-h-screen w-full max-w-xl">
-          <div ref={under} aria-hidden className="pointer-events-none absolute inset-0 bg-[#e6dfd0]" />
-          <div ref={sheet} className="relative min-h-screen bg-bg will-change-transform shadow-[-18px_0_32px_rgba(28,23,18,0.08)]">
+          <div ref={under} aria-hidden className="pointer-events-none absolute inset-0 bg-[#120e10]" />
+          <div ref={sheet} className="relative min-h-screen will-change-transform shadow-[-18px_0_40px_rgba(0,0,0,0.35)]">
             {children}
             {onSwitch ? (
               <div
