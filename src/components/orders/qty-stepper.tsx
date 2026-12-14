@@ -1,28 +1,34 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { cn } from "@/lib/cn";
 
-function haptic() {
+function haptic(ms = 8) {
   try {
-    navigator.vibrate?.(8);
+    navigator.vibrate?.(ms);
   } catch {
     /* ignore */
   }
 }
 
+const QUICK = [1, 2, 5, 10];
+
 export function QtyStepper({
   qty,
   onDelta,
   onType,
+  onQuickSet,
   incLabel,
   decLabel,
   qtyLabel,
+  large,
 }: {
   qty: number;
   onDelta: (delta: number) => void;
   onType: (raw: string) => void;
+  onQuickSet?: (qty: number) => void;
   incLabel: string;
   decLabel: string;
   qtyLabel: string;
+  large?: boolean;
 }) {
   const qtyRef = useRef(qty);
   qtyRef.current = qty;
@@ -97,6 +103,17 @@ export function QtyStepper({
     }, 450);
   };
 
+  const quickJump = () => {
+    if (!onQuickSet) return;
+    const next = QUICK.find((n) => n > qty) ?? QUICK[0];
+    onQuickSet(next);
+    haptic(12);
+    setPopping(false);
+    window.requestAnimationFrame(() => setPopping(true));
+  };
+
+  const btn = large ? "size-14 text-2xl" : "size-12 text-xl";
+
   return (
     <div className="flex shrink-0 items-center gap-1.5">
       <button
@@ -106,20 +123,42 @@ export function QtyStepper({
         onPointerDown={(event) => startHold("dec", event)}
         onContextMenu={(event) => event.preventDefault()}
         className={cn(
-          "qty-btn grid size-12 place-items-center rounded-full bg-bg text-xl text-muted",
+          "qty-btn grid place-items-center rounded-full bg-bg text-muted",
+          btn,
           held === "dec" && "qty-btn-held",
         )}
       >
         −
       </button>
-      <span className={cn("qty-figure inline-flex w-9 justify-center", popping && "qty-pop")}>
+      <span className={cn("qty-figure inline-flex justify-center", large ? "w-11" : "w-9", popping && "qty-pop")}>
         <input
-          aria-label={qtyLabel}
+          aria-label={`${qtyLabel}. 길게 누르면 빠른 수량`}
           inputMode="decimal"
           value={qty === 0 ? "0" : String(qty)}
           onChange={(event) => onType(event.target.value)}
           onFocus={(event) => event.currentTarget.select()}
-          className="w-9 bg-transparent text-center text-lg font-semibold tabular-nums outline-none"
+          onContextMenu={(event) => {
+            event.preventDefault();
+            quickJump();
+          }}
+          onPointerDown={(event) => {
+            if (event.pointerType === "touch") {
+              const target = event.currentTarget;
+              const gen = holdGen.current;
+              window.clearTimeout(timers.current.hold);
+              timers.current.hold = window.setTimeout(() => {
+                if (holdGen.current !== gen) return;
+                target.blur();
+                quickJump();
+              }, 480);
+            }
+          }}
+          onPointerUp={stopHold}
+          onPointerCancel={stopHold}
+          className={cn(
+            "w-full bg-transparent text-center font-semibold tabular-nums outline-none",
+            large ? "text-xl" : "text-lg",
+          )}
         />
       </span>
       <button
@@ -128,7 +167,8 @@ export function QtyStepper({
         onPointerDown={(event) => startHold("inc", event)}
         onContextMenu={(event) => event.preventDefault()}
         className={cn(
-          "qty-btn grid size-12 place-items-center rounded-full bg-primary text-xl text-primary-ink",
+          "qty-btn grid place-items-center rounded-full bg-primary text-primary-ink",
+          btn,
           held === "inc" && "qty-btn-held",
         )}
       >

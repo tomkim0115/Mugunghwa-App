@@ -228,7 +228,7 @@ function StoreInvoices({ store, company }: { store: StoreRow; company: string })
       <div className="-mt-6 space-y-7">
         {groups.map((group) => (
           <section key={group.key}>
-            <h2 className="mb-3 font-serif text-lg leading-none">{group.label}</h2>
+            <h2 className="mb-3 font-display text-lg font-bold leading-none">{group.label}</h2>
             <div className="grid grid-cols-2 gap-3">
               {group.photos.map((photo) => (
                 <div key={photo.id} className="relative">

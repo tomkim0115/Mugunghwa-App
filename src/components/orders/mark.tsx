@@ -29,7 +29,7 @@ export function BrandLockup({
         className={cn("block bg-current", markClass ?? "h-20 w-20")}
         style={mask}
       />
-      <p className="mt-4 font-serif text-3xl leading-none tracking-tight">Mugunghwa</p>
+      <p className="mt-4 font-display text-3xl font-bold leading-none tracking-tight">Mugunghwa</p>
     </div>
   );
 }

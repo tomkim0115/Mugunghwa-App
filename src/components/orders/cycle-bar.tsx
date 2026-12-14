@@ -37,8 +37,8 @@ export function CycleBar({
               aria-pressed={selected}
               onClick={() => onChange(choice)}
               className={cn(
-                "h-8 shrink-0 rounded-full px-3 text-sm font-medium",
-                selected ? "bg-ink text-surface" : "border border-line bg-surface text-ink",
+                "h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold",
+                selected ? "bg-primary text-primary-ink" : "border border-line bg-surface text-ink",
               )}
             >
               {shortLabel(choice, lang)}
@@ -47,7 +47,7 @@ export function CycleBar({
         })}
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-3">
-        <h1 className="font-serif text-xl leading-none">{longLabel(date, lang)}</h1>
+        <h1 className="font-display text-xl font-bold leading-none">{longLabel(date, lang)}</h1>
         <p className="shrink-0 text-sm text-muted">
           {lang === "es"
             ? relation === "이번"

@@ -10,60 +10,33 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DesignRouteImport } from './routes/design'
-import { Route as DesignIndexRouteImport } from './routes/design.index'
-import { Route as DesignDirectionRouteImport } from './routes/design.$direction'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DesignRoute = DesignRouteImport.update({
-  id: '/design',
-  path: '/design',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DesignIndexRoute = DesignIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DesignRoute,
-} as any)
-const DesignDirectionRoute = DesignDirectionRouteImport.update({
-  id: '/$direction',
-  path: '/$direction',
-  getParentRoute: () => DesignRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/design': typeof DesignRouteWithChildren
-  '/design/$direction': typeof DesignDirectionRoute
-  '/design/': typeof DesignIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/design/$direction': typeof DesignDirectionRoute
-  '/design': typeof DesignIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/design': typeof DesignRouteWithChildren
-  '/design/$direction': typeof DesignDirectionRoute
-  '/design/': typeof DesignIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/design' | '/design/$direction' | '/design/'
+  fullPaths: '/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/design/$direction' | '/design'
-  id: '__root__' | '/' | '/design' | '/design/$direction' | '/design/'
+  to: '/'
+  id: '__root__' | '/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  DesignRoute: typeof DesignRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -75,46 +48,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/design': {
-      id: '/design'
-      path: '/design'
-      fullPath: '/design'
-      preLoaderRoute: typeof DesignRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/design/': {
-      id: '/design/'
-      path: '/'
-      fullPath: '/design/'
-      preLoaderRoute: typeof DesignIndexRouteImport
-      parentRoute: typeof DesignRoute
-    }
-    '/design/$direction': {
-      id: '/design/$direction'
-      path: '/$direction'
-      fullPath: '/design/$direction'
-      preLoaderRoute: typeof DesignDirectionRouteImport
-      parentRoute: typeof DesignRoute
-    }
   }
 }
 
-interface DesignRouteChildren {
-  DesignDirectionRoute: typeof DesignDirectionRoute
-  DesignIndexRoute: typeof DesignIndexRoute
-}
-
-const DesignRouteChildren: DesignRouteChildren = {
-  DesignDirectionRoute: DesignDirectionRoute,
-  DesignIndexRoute: DesignIndexRoute,
-}
-
-const DesignRouteWithChildren =
-  DesignRoute._addFileChildren(DesignRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  DesignRoute: DesignRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

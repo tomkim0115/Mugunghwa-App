@@ -1,22 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #ebe3d2;
-  --color-surface: #fffdf8;
-  --color-ink: #241c12;
-  --color-muted: #6e6456;
-  --color-line: #eadfcd;
-  --color-primary: #7d5c22;
-  --color-primary-ink: #fffaf3;
-  --color-primary-soft: #e3d0a2;
-  --color-pine: #3d5c3a;
-  --color-pine-soft: #e7f0e4;
-  --font-sans: "Pretendard", "Apple SD Gothic Neo", sans-serif;
-  --font-serif: "Pretendard", "Apple SD Gothic Neo", sans-serif;
+  --color-bg: #1a1214;
+  --color-surface: #2a1c20;
+  --color-ink: #f7efe8;
+  --color-muted: #d0b4b9;
+  --color-line: #4a3036;
+  --color-primary: #c43b4b;
+  --color-primary-ink: #fff5f4;
+  --color-primary-soft: #4a222a;
+  --color-pine: #6fbf8a;
+  --color-pine-soft: #1f3328;
+  --font-sans: "IBM Plex Sans KR", "Pretendard", "Apple SD Gothic Neo", sans-serif;
+  --font-serif: "Noto Serif KR", "IBM Plex Sans KR", serif;
+  --font-display: "Noto Serif KR", "Black Han Sans", serif;
 }
 
 :root {
   --sidebar-width: 17.5rem;
+  color-scheme: dark;
 }
 
 @utility w-sidebar {
@@ -31,23 +33,38 @@
   padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
 }
 
+@utility font-display {
+  font-family: var(--font-display);
+}
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  ::selection {
+    background: color-mix(in srgb, var(--color-primary) 45%, transparent);
+    color: var(--color-ink);
+  }
+
   input,
   textarea {
     scroll-margin-bottom: 12px;
+    caret-color: var(--color-primary);
   }
 
   body {
-    background: var(--color-bg);
+    background:
+      radial-gradient(ellipse 90% 60% at 80% -20%, rgba(196, 59, 75, 0.22), transparent),
+      radial-gradient(ellipse 70% 50% at 10% 100%, rgba(232, 160, 90, 0.08), transparent),
+      linear-gradient(165deg, #1a1214 0%, #24161a 50%, #120e10 100%);
+    background-attachment: fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-weight: 500;
     line-height: 1.5;
+    min-height: 100dvh;
   }
 
   h1,
@@ -55,11 +72,20 @@
   h3 {
     text-wrap: balance;
     line-height: 1.25;
+    font-family: var(--font-display);
   }
 
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 
   input::-webkit-input-accessory-view,
@@ -174,4 +200,48 @@
 
 .page-in-back {
   animation: page-in-back 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes success-burst {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.5;
+  }
+  55% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.success-burst {
+  animation: success-burst 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.order-row {
+  touch-action: pan-y;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.order-row-swipe {
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+}
+
+.progress-track {
+  height: 0.35rem;
+  border-radius: 999px;
+  background: var(--color-line);
+  overflow: hidden;
+}
+
+.progress-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+  transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }

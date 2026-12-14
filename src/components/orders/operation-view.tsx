@@ -269,10 +269,10 @@ function MoneyBox({
   }, [focused, value]);
   const shown = focused ? groupMoney(draft) : value === "" ? "" : groupMoney(fmtMoney(num(value)));
   return (
-    <label className="rounded-[1.1rem] border border-[#e4d3ae] bg-surface px-2 py-2.5">
+    <label className="rounded-[1.1rem] border border-line bg-surface px-2 py-2.5">
       <span className="block text-center text-[12px] text-muted">{label}</span>
       <span className="mt-1 flex h-10 items-center justify-center">
-        <span className="font-serif text-lg text-primary">$</span>
+        <span className="font-display text-lg text-primary">$</span>
         <input
           inputMode="decimal"
           value={shown}
@@ -297,7 +297,7 @@ function MoneyBox({
             onValue(next);
           }}
           style={{ width: `${Math.max(shown.length, 4)}ch` }}
-          className="bg-transparent text-left font-serif text-lg tabular-nums text-ink outline-none placeholder:text-[#c8b89a]"
+          className="bg-transparent text-left font-display text-lg tabular-nums text-ink outline-none placeholder:text-muted"
         />
       </span>
     </label>
@@ -475,13 +475,13 @@ function OperationHome({
     <div className="px-5 pt-4 pb-16">
       <div className="flex items-start justify-between">
         <div className="text-primary">
-          <p className="font-serif text-[1.65rem] leading-none tracking-tight">Operation</p>
+          <p className="font-display text-[1.65rem] leading-none tracking-tight">Operation</p>
           <span className="mt-3 block h-px w-8 bg-current opacity-70" />
         </div>
         <button
           type="button"
           onClick={onLeave}
-          className="h-9 shrink-0 rounded-full bg-primary px-3 text-sm font-semibold text-primary-ink lg:hidden"
+          className="h-10 shrink-0 rounded-full bg-primary px-3.5 text-sm font-semibold text-primary-ink lg:hidden"
         >
           뒤로가기
         </button>
@@ -491,26 +491,26 @@ function OperationHome({
         <button type="button" onClick={() => onMonth(shiftMonth(month, -1))} className="h-9 rounded-full px-3 text-sm font-medium tracking-wide text-primary">
           이전
         </button>
-        <p className="font-serif text-xl tracking-tight text-ink">{label}</p>
+        <p className="font-display text-xl tracking-tight text-ink">{label}</p>
         <button type="button" onClick={() => onMonth(shiftMonth(month, 1))} className="h-9 rounded-full px-3 text-sm font-medium tracking-wide text-primary">
           다음
         </button>
       </div>
 
-      <div className="mt-4 rounded-[1.4rem] border border-[#e4d3ae] bg-surface px-4 pt-5 pb-4 shadow-[0_10px_30px_rgba(90,64,24,0.05)]">
+      <div className="mt-4 rounded-[1.4rem] border border-line bg-surface px-4 pt-5 pb-4 shadow-[0_18px_40px_rgba(0,0,0,0.28)]">
         {selected ? (
           <>
-            <p className="font-serif text-[15px] text-muted">
+            <p className="font-display text-[15px] text-muted">
               {koDay(selected.date)} ({weekday(selected.date)})
             </p>
             <div className="mt-3 flex flex-col gap-2.5">
               {stores.map((store, index) => (
                 <div key={store.id} className="flex items-baseline justify-between gap-3">
-                  <span className="flex min-w-0 items-center gap-2 font-serif text-[15px] text-ink">
+                  <span className="flex min-w-0 items-center gap-2 font-display text-[15px] text-ink">
                     <span className="size-2 shrink-0 rounded-full" style={{ background: FILLS[index % FILLS.length] }} />
                     <span className="truncate">{store.name}</span>
                   </span>
-                  <span className="shrink-0 font-serif text-lg tabular-nums text-ink">{money(selected.byStore[store.id] ?? 0)}</span>
+                  <span className="shrink-0 font-display text-lg tabular-nums text-ink">{money(selected.byStore[store.id] ?? 0)}</span>
                 </div>
               ))}
             </div>
@@ -536,10 +536,10 @@ function OperationHome({
             key={store.id}
             type="button"
             onClick={() => onOpenStore(store.id)}
-            className="rounded-[1.2rem] border border-[#e4d3ae] bg-surface px-4 py-3.5 text-left"
+            className="rounded-[1.2rem] border border-line bg-surface px-4 py-3.5 text-left"
           >
             <span className="flex items-center justify-between">
-              <span className="font-serif text-[17px]">{store.name}</span>
+              <span className="font-display text-[17px]">{store.name}</span>
             </span>
             <span className="mt-3.5 block h-2.5 overflow-hidden rounded-full bg-[#f4ecdc]">
               <span
@@ -1380,25 +1380,25 @@ function CloseForm({
     <div className="px-5 pt-4 pb-[45vh]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 text-primary">
-          <p className="truncate font-serif text-[1.65rem] leading-none tracking-tight">{storeName}</p>
+          <p className="truncate font-display text-[1.65rem] leading-none tracking-tight">{storeName}</p>
           <span className="mt-3 block h-px w-8 bg-current opacity-70" />
         </div>
         <button
           type="button"
           onClick={leave}
-          className="h-9 shrink-0 rounded-full bg-primary px-3 text-sm font-semibold text-primary-ink lg:hidden"
+          className="h-10 shrink-0 rounded-full bg-primary px-3.5 text-sm font-semibold text-primary-ink lg:hidden"
         >
           뒤로가기
         </button>
       </div>
 
-      <div className="mt-6 rounded-[1.4rem] border border-[#e4d3ae] bg-surface px-4 pt-5 pb-4 shadow-[0_10px_30px_rgba(90,64,24,0.05)]">
+      <div className="mt-6 rounded-[1.4rem] border border-line bg-surface px-4 pt-5 pb-4 shadow-[0_18px_40px_rgba(0,0,0,0.28)]">
         <div className="flex items-end justify-between">
           <div>
             <p className="text-[11px] font-medium text-primary">{shownSalesLabel}</p>
-            <p className="mt-2 font-serif text-[2rem] leading-none tabular-nums text-ink">{money(shownSales)}</p>
+            <p className="mt-2 font-display text-[2rem] leading-none tabular-nums text-ink">{money(shownSales)}</p>
           </div>
-          <p className="flex items-center gap-2 pb-1 font-serif text-sm text-ink">
+          <p className="flex items-center gap-2 pb-1 font-display text-sm text-ink">
             <span className="h-2 w-2 rounded-full" style={{ background: color }} />
             {storeName}
           </p>
@@ -1420,7 +1420,7 @@ function CloseForm({
         />
       </div>
 
-      <section className="mt-5 overflow-hidden rounded-[1.4rem] border border-[#e4d3ae] bg-[#f8f1e2]">
+      <section className="mt-5 overflow-hidden rounded-[1.4rem] border border-line bg-surface">
         <div className="h-1.5 bg-[#C6A15B]" />
         <div className="px-3 py-4">
           <button
@@ -1430,7 +1430,7 @@ function CloseForm({
           >
             <span>
               <span className="block text-[11px] font-medium text-primary">날짜</span>
-              <span className="mt-1 block font-serif text-2xl leading-none text-ink">{rangeLabel}</span>
+              <span className="mt-1 block font-display text-2xl leading-none text-ink">{rangeLabel}</span>
               {ready ? <span className={`mt-1 block text-[12px] font-medium ${statusClass}`}>{statusLabel}</span> : null}
               {phase === "error" ? <span className="mt-1 block text-[12px] leading-snug text-[#8e2f2a]">{errorText}</span> : null}
               {ready && phase !== "saved" && phase !== "error" && confirmed ? (
@@ -1449,7 +1449,7 @@ function CloseForm({
                 <button type="button" onClick={() => goMonth(-1)} className="h-9 rounded-full px-3 text-sm font-medium tracking-wide text-primary">
                   이전
                 </button>
-                <p className="font-serif text-xl tracking-tight text-ink">{label}</p>
+                <p className="font-display text-xl tracking-tight text-ink">{label}</p>
                 <button type="button" onClick={() => goMonth(1)} className="h-9 rounded-full px-3 text-sm font-medium tracking-wide text-primary">
                   다음
                 </button>
@@ -1486,7 +1486,7 @@ function CloseForm({
 
       {lo !== hi ? (
         <>
-          <section className="mt-4 overflow-hidden rounded-[1.4rem] border border-[#e4d3ae] bg-[#f8f1e2]">
+          <section className="mt-4 overflow-hidden rounded-[1.4rem] border border-line bg-surface">
             <div className="h-1.5 bg-[#C6A15B]" />
             <div className="px-4 py-4">
             <div className="grid grid-cols-[1fr_5.5rem] items-baseline">
@@ -1503,17 +1503,17 @@ function CloseForm({
               ).map(([label, amount]) => (
                 <div key={label} className="contents">
                   <span>{label}</span>
-                  <span className="text-right font-serif tabular-nums">{money(amount)}</span>
+                  <span className="text-right font-display tabular-nums">{money(amount)}</span>
                 </div>
               ))}
             </div>
             <div className="mt-4 grid grid-cols-[1fr_5.5rem] border-t border-[#eadcc0] pt-3 text-sm">
               <span>합계</span>
-              <span className="text-right font-serif tabular-nums">{money(rangeSums.sales.card + rangeSums.sales.cash + rangeSums.sales.delivery)}</span>
+              <span className="text-right font-display tabular-nums">{money(rangeSums.sales.card + rangeSums.sales.cash + rangeSums.sales.delivery)}</span>
             </div>
             </div>
           </section>
-          <section className="mt-4 overflow-hidden rounded-[1.4rem] border border-[#e4d3ae] bg-[#efe2cf]">
+          <section className="mt-4 overflow-hidden rounded-[1.4rem] border border-line bg-primary-soft/60">
             <div className="h-1.5 bg-[#6E5A3C]" />
             <div className="px-4 py-4">
             <div className="grid grid-cols-[1fr_4.5rem_5.5rem] items-baseline">
@@ -1536,9 +1536,9 @@ function CloseForm({
                   .sort((a, b) => b.tip - a.tip || a.name.localeCompare(b.name));
               })().map((row) => (
                 <div key={row.name} className="grid grid-cols-[1fr_4.5rem_5.5rem] items-baseline text-sm">
-                  <span className="truncate font-serif">{row.name}</span>
+                  <span className="truncate font-display">{row.name}</span>
                   <span className="text-right tabular-nums text-muted">{row.hours}</span>
-                  <span className="text-right font-serif tabular-nums">{money(row.tip)}</span>
+                  <span className="text-right font-display tabular-nums">{money(row.tip)}</span>
                 </div>
               ))}
             </div>
@@ -1547,7 +1547,7 @@ function CloseForm({
                 <>
                   <span>합계</span>
                   <span />
-                  <span className="text-right font-serif tabular-nums">
+                  <span className="text-right font-display tabular-nums">
                     {money(rangeSums.lunch.card + rangeSums.lunch.cash + rangeSums.lunch.service + rangeSums.dinner.card + rangeSums.dinner.cash + rangeSums.dinner.service)}
                   </span>
                 </>
@@ -1555,28 +1555,28 @@ function CloseForm({
                 <>
                   <span>서버</span>
                   <span />
-                  <span className="text-right font-serif tabular-nums">{money(rangeSums.lunch.server + rangeSums.dinner.server)}</span>
+                  <span className="text-right font-display tabular-nums">{money(rangeSums.lunch.server + rangeSums.dinner.server)}</span>
                   <span>반찬</span>
                   <span />
-                  <span className="text-right font-serif tabular-nums">{money(rangeSums.lunch.banchan + rangeSums.dinner.banchan)}</span>
+                  <span className="text-right font-display tabular-nums">{money(rangeSums.lunch.banchan + rangeSums.dinner.banchan)}</span>
                   <span>매니저</span>
                   <span />
-                  <span className="text-right font-serif tabular-nums">{money(rangeSums.manager)}</span>
+                  <span className="text-right font-display tabular-nums">{money(rangeSums.manager)}</span>
                   <span>주방</span>
                   <span />
-                  <span className="text-right font-serif tabular-nums">{money(rangeSums.lunch.kitchen + rangeSums.dinner.kitchen)}</span>
+                  <span className="text-right font-display tabular-nums">{money(rangeSums.lunch.kitchen + rangeSums.dinner.kitchen)}</span>
                 </>
               ) : (
                 <>
               <span>서버</span>
               <span />
-              <span className="text-right font-serif tabular-nums">{money(rangeSums.lunch.server + rangeSums.dinner.server)}</span>
+              <span className="text-right font-display tabular-nums">{money(rangeSums.lunch.server + rangeSums.dinner.server)}</span>
               <span>매니저</span>
               <span />
-              <span className="text-right font-serif tabular-nums">{money(rangeSums.manager)}</span>
+              <span className="text-right font-display tabular-nums">{money(rangeSums.manager)}</span>
               <span>주방</span>
               <span />
-              <span className="text-right font-serif tabular-nums">{money(rangeSums.lunch.kitchen + rangeSums.dinner.kitchen)}</span>
+              <span className="text-right font-display tabular-nums">{money(rangeSums.lunch.kitchen + rangeSums.dinner.kitchen)}</span>
                 </>
               )}
             </div>
@@ -1585,13 +1585,13 @@ function CloseForm({
         </>
       ) : (
         <>
-      <section className="mt-5 overflow-hidden rounded-[1.4rem] border border-[#e4d3ae] bg-[#f8f1e2]">
+      <section className="mt-5 overflow-hidden rounded-[1.4rem] border border-line bg-surface">
         <div className="h-1.5 bg-[#C6A15B]" />
         <div className="px-3 py-4">
         <div className="flex items-baseline justify-between px-1">
           <p className="text-base font-medium text-ink">매상</p>
           <span className="text-right">
-            <p className="font-serif text-2xl tabular-nums text-ink">{money(num(card) + num(cash) + num(delivery))}</p>
+            <p className="font-display text-2xl tabular-nums text-ink">{money(num(card) + num(cash) + num(delivery))}</p>
             {ready && phase !== "saved" ? <p className={`text-[11px] font-medium ${statusClass}`}>{statusLabel}</p> : null}
           </span>
         </div>
@@ -1645,12 +1645,12 @@ function CloseForm({
           );
           const banchanShares = kind === "banchan" ? splitEvenly(parts.banchan, rows.filter((row) => row.area === "boh")) : {};
           return (
-            <section key={shift} className={`overflow-hidden rounded-[1.4rem] border border-[#e4d3ae] ${shift === "lunch" ? "bg-[#f4ead8]" : "bg-[#efe2cf]"}`}>
+            <section key={shift} className={`overflow-hidden rounded-[1.4rem] border border-line ${shift === "lunch" ? "bg-primary-soft/40" : "bg-primary-soft/60"}`}>
               <div className={`h-1.5 ${shift === "lunch" ? "bg-[#A07A56]" : "bg-[#6E5A3C]"}`} />
               <div className="px-3 py-4">
               <div className="flex items-baseline justify-between px-1">
                 <p className="text-base font-medium text-ink">{label} 팁</p>
-                <p className="font-serif text-2xl tabular-nums text-ink">{money(total)}</p>
+                <p className="font-display text-2xl tabular-nums text-ink">{money(total)}</p>
               </div>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {(
@@ -1704,9 +1704,9 @@ function CloseForm({
                       ["주방 20%", parts.kitchen],
                     ]
                 ).map(([name, amount]) => (
-                  <div key={name} className="rounded-[1.1rem] border border-[#e4d3ae] bg-surface px-2 py-3 text-center">
+                  <div key={name} className="rounded-[1.1rem] border border-line bg-surface px-2 py-3 text-center">
                     <p className="text-[12px] text-muted">{name}</p>
-                    <p className="mt-1 font-serif text-lg tabular-nums">{money(amount as number)}</p>
+                    <p className="mt-1 font-display text-lg tabular-nums">{money(amount as number)}</p>
                   </div>
                 ))}
               </div>
@@ -1738,12 +1738,12 @@ function CloseForm({
                       {people.length > 0 ? (
                         <div className="mt-2 flex flex-col gap-2">
                           {people.map((row) => (
-                            <div key={row.id} className="flex items-center gap-2 rounded-[1.1rem] border border-[#e4d3ae] bg-surface px-3 py-2">
+                            <div key={row.id} className="flex items-center gap-2 rounded-[1.1rem] border border-line bg-surface px-3 py-2">
                               <input
                                 value={row.name}
                                 placeholder={row.area === "boh" ? "반찬 이름" : storeId === "s4" ? "이름" : "서버 이름"}
                                 onChange={(event) => changeServer(row.id, { name: event.target.value })}
-                                className="min-w-0 flex-1 bg-transparent font-serif text-base outline-none placeholder:text-muted"
+                                className="min-w-0 flex-1 bg-transparent font-display text-base outline-none placeholder:text-muted"
                               />
                               <label className="flex shrink-0 items-center gap-1 text-[12px] text-muted">
                                 <input
@@ -1757,11 +1757,11 @@ function CloseForm({
                                     setHourText((current) => ({ ...current, [row.id]: text }));
                                     changeServer(row.id, { hours: num(text) });
                                   }}
-                                  className="h-9 w-12 rounded-xl bg-bg text-center font-serif text-base text-ink tabular-nums outline-none"
+                                  className="h-9 w-12 rounded-xl bg-bg text-center font-display text-base text-ink tabular-nums outline-none"
                                 />
                                 시간
                               </label>
-                              <span className="w-[4.4rem] shrink-0 text-right font-serif text-sm tabular-nums">{money((row.area === "boh" ? banchanShares : serverShares)[row.id] ?? 0)}</span>
+                              <span className="w-[4.4rem] shrink-0 text-right font-display text-sm tabular-nums">{money((row.area === "boh" ? banchanShares : serverShares)[row.id] ?? 0)}</span>
                               <button
                                 type="button"
                                 aria-label="삭제"
@@ -1783,14 +1783,14 @@ function CloseForm({
           );
         })}
       </div>
-      <label className="mt-4 block overflow-hidden rounded-[1.4rem] border border-[#e4d3ae] bg-[#f8f1e2]">
+      <label className="mt-4 block overflow-hidden rounded-[1.4rem] border border-line bg-surface">
         <span className="block px-4 pt-4 text-sm font-medium text-ink">운영 메모</span>
         <textarea
           value={note}
           onChange={(event) => editNote(event.target.value)}
           rows={3}
           placeholder="마감 메모"
-          className="m-3 w-[calc(100%-1.5rem)] resize-none rounded-[1.1rem] border border-[#e4d3ae] bg-surface px-4 py-3 text-base outline-none placeholder:text-muted"
+          className="m-3 w-[calc(100%-1.5rem)] resize-none rounded-[1.1rem] border border-line bg-surface px-4 py-3 text-base outline-none placeholder:text-muted"
         />
       </label>
         </>
